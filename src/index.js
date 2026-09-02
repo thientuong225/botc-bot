@@ -8,6 +8,8 @@
  */
 
 require('dotenv').config();
+
+const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Client, GatewayIntentBits, Collection, Events } = require('discord.js');
@@ -68,6 +70,31 @@ client.on(Events.InteractionCreate, async (interaction) => {
         }
     }
 });
+
+// =========================
+// HTTP SERVER CHO RENDER
+// =========================
+
+const PORT = process.env.PORT || 10000;
+
+const server = http.createServer((req, res) => {
+    if (req.url === '/health') {
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('BOTC Bot is online!');
+        return;
+    }
+
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('BOTC Discord Bot is running!');
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+    console.log(`🌐 HTTP server đang chạy tại port ${PORT}`);
+});
+
+// =========================
+// DISCORD BOT
+// =========================
 
 client.login(process.env.DISCORD_TOKEN);
 // ============================================================
