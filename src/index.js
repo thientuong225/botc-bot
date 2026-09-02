@@ -10,6 +10,8 @@
 require('dotenv').config();
 
 const http = require('node:http');
+const https = require('node:https');
+const dns = require('node:dns');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Client, GatewayIntentBits, Collection, Events } = require('discord.js');
@@ -143,7 +145,32 @@ setTimeout(() => {
         );
     }
 }, 60000);
+// =========================
+// TEST KẾT NỐI DISCORD
+// =========================
 
+dns.lookup('gateway.discord.gg', (error, address, family) => {
+    if (error) {
+        console.error('❌ DNS GATEWAY ERROR:', error);
+    } else {
+        console.log(
+            `🌐 Discord Gateway DNS OK: ${address} (IPv${family})`
+        );
+    }
+});
+
+https.get('https://discord.com/api/v10/gateway', (res) => {
+    console.log(
+        `🌐 Discord API HTTPS status: ${res.statusCode}`
+    );
+
+    res.on('data', () => {});
+}).on('error', (error) => {
+    console.error(
+        '❌ Discord API HTTPS ERROR:',
+        error
+    );
+});
 console.log('🚀 Đang gọi client.login()...');
 
 // =========================
