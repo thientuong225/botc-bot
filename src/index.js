@@ -105,7 +105,14 @@ console.log(
     process.env.DISCORD_TOKEN ? 'ĐÃ CÓ' : '❌ KHÔNG CÓ'
 );
 
-console.log('🚀 Đang gọi client.login()...');
+// Discord Gateway debug
+client.on(Events.Debug, (message) => {
+    console.log(`🔵 DISCORD DEBUG: ${message}`);
+});
+
+client.on(Events.Warn, (message) => {
+    console.warn(`⚠️ DISCORD WARN: ${message}`);
+});
 
 client.on(Events.Error, (error) => {
     console.error('❌ DISCORD CLIENT ERROR:', error);
@@ -127,6 +134,17 @@ client.on(Events.ShardReconnecting, (shardId) => {
         `🔄 DISCORD SHARD RECONNECTING: shard=${shardId}`
     );
 });
+
+// Kiểm tra nếu sau 60 giây vẫn chưa kết nối được Discord
+setTimeout(() => {
+    if (!client.isReady()) {
+        console.error(
+            '🚨 DISCORD CHƯA READY SAU 60 GIÂY!'
+        );
+    }
+}, 60000);
+
+console.log('🚀 Đang gọi client.login()...');
 
 // =========================
 // DISCORD LOGIN
