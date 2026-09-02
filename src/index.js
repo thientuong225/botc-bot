@@ -79,12 +79,16 @@ const PORT = process.env.PORT || 10000;
 
 const server = http.createServer((req, res) => {
     if (req.url === '/health') {
-        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.writeHead(200, {
+            'Content-Type': 'text/plain; charset=utf-8'
+        });
         res.end('BOTC Bot is online!');
         return;
     }
 
-    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.writeHead(200, {
+        'Content-Type': 'text/plain; charset=utf-8'
+    });
     res.end('BOTC Discord Bot is running!');
 });
 
@@ -93,16 +97,15 @@ server.listen(PORT, '0.0.0.0', () => {
 });
 
 // =========================
-// DISCORD BOT
+// DISCORD DEBUG
 // =========================
 
-client.login(process.env.DISCORD_TOKEN)
-    .then(() => {
-        console.log('🔑 Discord login request sent');
-    })
-    .catch((error) => {
-        console.error('❌ DISCORD LOGIN ERROR:', error);
-    });
+console.log(
+    '🔍 DISCORD_TOKEN:',
+    process.env.DISCORD_TOKEN ? 'ĐÃ CÓ' : '❌ KHÔNG CÓ'
+);
+
+console.log('🚀 Đang gọi client.login()...');
 
 client.on(Events.Error, (error) => {
     console.error('❌ DISCORD CLIENT ERROR:', error);
@@ -113,12 +116,29 @@ client.on(Events.ShardError, (error) => {
 });
 
 client.on(Events.ShardDisconnect, (event, shardId) => {
-    console.error(`🔌 DISCORD SHARD DISCONNECT: shard=${shardId}`, event);
+    console.error(
+        `🔌 DISCORD SHARD DISCONNECT: shard=${shardId}`,
+        event
+    );
 });
 
 client.on(Events.ShardReconnecting, (shardId) => {
-    console.log(`🔄 DISCORD SHARD RECONNECTING: shard=${shardId}`);
+    console.log(
+        `🔄 DISCORD SHARD RECONNECTING: shard=${shardId}`
+    );
 });
+
+// =========================
+// DISCORD LOGIN
+// =========================
+
+client.login(process.env.DISCORD_TOKEN)
+    .then(() => {
+        console.log('🔑 Discord login request sent');
+    })
+    .catch((error) => {
+        console.error('❌ DISCORD LOGIN ERROR:', error);
+    });
 // ============================================================
 // TỰ ĐỘNG CẢM ƠN NGƯỜI ĐEO SERVER TAG
 // ============================================================
