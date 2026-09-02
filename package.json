@@ -1,0 +1,16 @@
+{
+  "name": "botc-minigame-bot",
+  "version": "1.0.0",
+  "description": "Discord Bot Minigame Blood on the Clocktower (BOTC) - vẽ vòng tròn bằng canvas",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy": "node src/deploy-commands.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.15.3",
+    "canvas": "^2.11.2",
+    "dotenv": "^16.4.5"
+  }
+}

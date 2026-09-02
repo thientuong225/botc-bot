@@ -1,0 +1,162 @@
+/**
+ * index.js
+ * ---------------------------------------------
+ * Điểm khởi chạy chính của bot. Nhiệm vụ:
+ *   1. Đọc biến môi trường (.env)
+ *   2. Nạp toàn bộ slash command trong thư mục /commands vào Collection
+ *   3. Đăng nhập bot và lắng nghe sự kiện interactionCreate để thực thi lệnh
+ */
+
+require('dotenv').config();
+const fs = require('node:fs');
+const path = require('node:path');
+const { Client, GatewayIntentBits, Collection, Events } = require('discord.js');
+
+const client = new Client({
+    intents: [
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,   // Cần để MessageCollector hoạt động
+        GatewayIntentBits.MessageContent,  // Cần để đọc nội dung tin nhắn "." và "like"
+        GatewayIntentBits.GuildMembers,    // Cần để lấy displayName (nickname) chính xác
+    ],
+});
+
+// Collection lưu toàn bộ slash command: key = tên lệnh, value = module lệnh
+client.commands = new Collection();
+
+const commandsPath = path.join(__dirname, 'commands');
+const commandFiles = fs.readdirSync(commandsPath).filter((file) => file.endsWith('.js'));
+
+for (const file of commandFiles) {
+    const command = require(path.join(commandsPath, file));
+    if ('data' in command && 'execute' in command) {
+        client.commands.set(command.data.name, command);
+    } else {
+        console.warn(`[CẢNH BÁO] Lệnh tại ${file} thiếu thuộc tính "data" hoặc "execute".`);
+    }
+}
+
+// Khi bot online thành công
+client.once(Events.ClientReady, (readyClient) => {
+    console.log(`✅ Bot đã sẵn sàng! Đăng nhập với tên: ${readyClient.user.tag}`);
+});
+
+// Xử lý mọi slash command được gọi
+client.on(Events.InteractionCreate, async (interaction) => {
+    if (!interaction.isChatInputCommand()) return;
+
+    const command = client.commands.get(interaction.commandName);
+    if (!command) {
+        console.error(`Không tìm thấy lệnh khớp với ${interaction.commandName}.`);
+        return;
+    }
+
+    try {
+        await command.execute(interaction);
+    } catch (error) {
+        console.error(`Lỗi khi thực thi lệnh /${interaction.commandName}:`, error);
+
+        const errorPayload = {
+            content: '❌ Đã xảy ra lỗi khi thực thi lệnh này!',
+            ephemeral: true,
+        };
+
+        if (interaction.replied || interaction.deferred) {
+            await interaction.followUp(errorPayload).catch(() => {});
+        } else {
+            await interaction.reply(errorPayload).catch(() => {});
+        }
+    }
+});
+
+client.login(process.env.DISCORD_TOKEN);
+// ============================================================
+// TỰ ĐỘNG CẢM ƠN NGƯỜI ĐEO SERVER TAG
+// ============================================================
+
+client.on(Events.UserUpdate, async (oldUser, newUser) => {
+    try {
+
+
+        const primaryGuild = newUser.primaryGuild;
+
+        // Không có thông tin Server Tag
+        if (!primaryGuild) {
+            return;
+        }
+
+        const serverId = process.env.SERVER_TAG_GUILD_ID;
+
+        // Kiểm tra user đang đeo tag của server mình
+        const isWearingOurTag =
+            primaryGuild.identityEnabled === true &&
+            primaryGuild.identityGuildId === serverId;
+
+        if (!isWearingOurTag) {
+            return;
+        }
+
+        // Cache chống spam
+        if (!client.serverTagUsers) {
+            client.serverTagUsers = new Set();
+        }
+
+        // Đã cảm ơn rồi
+        if (client.serverTagUsers.has(newUser.id)) {
+            return;
+        }
+
+        // Đánh dấu đã cảm ơn
+        client.serverTagUsers.add(newUser.id);
+
+        // Lấy channel
+        const channel = await client.channels.fetch(
+            process.env.THANK_CHANNEL_ID
+        );
+
+        if (!channel || !channel.isTextBased()) {
+            console.error(
+                ' THANK_CHANNEL_ID không phải channel text.'
+            );
+            return;
+        }
+
+const { EmbedBuilder } = require('discord.js');
+
+const embed = new EmbedBuilder()
+    .setColor('#5865F2')
+    .setDescription(
+        `${newUser} cảm ơn bạn đã đeo tag của server!\n\n` +
+
+        `[🚨](https://discord.com/assets/8d433206d7a0fe81.svg) ` +
+        `**MỌI NGƯỜI DỪNG HẾT VIỆC ĐANG LÀM LẠI.**\n\n` +
+
+        `Cảm ơn cậu đã đeo Server Tag của **Trivial's Murder**. ` +
+        `Xin phép gửi tặng cậu một cái ôm nhaa ` +
+        `<:MT04:1542495411183423569>\n\n` +
+
+        `Server xin cúi đầu cảm tạ.\n\n` +
+
+        `[👑](https://discord.com/assets/b09a9a54f8e34d23.svg) ` +
+        `Thay mặt toàn thể server, ban quản trị, hội đồng nhân dân, ` +
+        `Liên Hợp Quốc và những người đang online lúc này:\n\n` +
+
+        `**XIN CHÂN THÀNH CẢM ƠN.**`
+    );
+
+await channel.send({
+    embeds: [embed],
+    allowedMentions: {
+        users: [newUser.id]
+    }
+});
+
+
+
+    } catch (error) {
+        console.error(
+            ' Lỗi Server Tag:',
+            error
+        );
+    }
+});
