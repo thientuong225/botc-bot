@@ -171,6 +171,41 @@ https.get('https://discord.com/api/v10/gateway', (res) => {
         error
     );
 });
+// =========================
+// KIỂM TRA DISCORD GATEWAY
+// =========================
+
+https.get('https://discord.com/api/v10/gateway/bot', {
+    headers: {
+        Authorization: `Bot ${process.env.DISCORD_TOKEN}`
+    }
+}, (res) => {
+
+    console.log(
+        `🤖 Discord Gateway Bot API status: ${res.statusCode}`
+    );
+
+    let data = '';
+
+    res.on('data', (chunk) => {
+        data += chunk;
+    });
+
+    res.on('end', () => {
+        console.log(
+            '🤖 Discord Gateway Bot response:',
+            data
+        );
+    });
+
+}).on('error', (error) => {
+
+    console.error(
+        '❌ Discord Gateway Bot API ERROR:',
+        error
+    );
+
+});
 console.log('🚀 Đang gọi client.login()...');
 
 // =========================
