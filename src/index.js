@@ -96,7 +96,29 @@ server.listen(PORT, '0.0.0.0', () => {
 // DISCORD BOT
 // =========================
 
-client.login(process.env.DISCORD_TOKEN);
+client.login(process.env.DISCORD_TOKEN)
+    .then(() => {
+        console.log('🔑 Discord login request sent');
+    })
+    .catch((error) => {
+        console.error('❌ DISCORD LOGIN ERROR:', error);
+    });
+
+client.on(Events.Error, (error) => {
+    console.error('❌ DISCORD CLIENT ERROR:', error);
+});
+
+client.on(Events.ShardError, (error) => {
+    console.error('❌ DISCORD SHARD ERROR:', error);
+});
+
+client.on(Events.ShardDisconnect, (event, shardId) => {
+    console.error(`🔌 DISCORD SHARD DISCONNECT: shard=${shardId}`, event);
+});
+
+client.on(Events.ShardReconnecting, (shardId) => {
+    console.log(`🔄 DISCORD SHARD RECONNECTING: shard=${shardId}`);
+});
 // ============================================================
 // TỰ ĐỘNG CẢM ƠN NGƯỜI ĐEO SERVER TAG
 // ============================================================
