@@ -19,7 +19,7 @@ module.exports = {
 
         if (!game) {
             return interaction.reply({
-                content: ' Kênh này hiện không có ván đấu nào đang diễn ra.',
+                content: 'Kênh này hiện không có ván đấu nào đang diễn ra.',
                 ephemeral: true,
             });
         }
@@ -27,6 +27,6 @@ module.exports = {
         // state.endGame() sẽ tự động dừng collector (nếu có) trước khi xóa state
         state.endGame(channel.id);
 
-        await interaction.reply(' Ván đấu đã kết thúc.GG Làng quá gà.');
+        await interaction.reply('Ván đấu đã kết thúc. Cảm ơn mọi người đã tham gia!');
     },
 };

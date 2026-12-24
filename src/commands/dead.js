@@ -30,7 +30,7 @@ module.exports = {
 
         if (!game) {
             return interaction.reply({
-                content: ' Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
+                content: 'Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
                 ephemeral: true,
             });
         }
@@ -40,14 +40,14 @@ module.exports = {
 
         if (!player) {
             return interaction.reply({
-                content: 'Mù hả? Người chơi này không có trong vòng tròn.',
+                content: 'Người chơi này không có trong vòng tròn.',
                 ephemeral: true,
             });
         }
 
         if (!player.alive) {
             return interaction.reply({
-                content: ` **${player.name}** đã chết từ trước rồi.`,
+                content: `**${player.name}** đã chết từ trước rồi.`,
                 ephemeral: true,
             });
         }
@@ -57,8 +57,8 @@ module.exports = {
         player.ghostVoteUsed = false;
 
         await interaction.reply(
-            `Xin là xin vĩnh biệt **${player.name}**! H còn đúng **1 phiếu chết (✓)** để dùng trong tương lai thôi đó nha. Tao nhắc r đó.`
+            `**${player.name}** đã chết và còn đúng **1 phiếu chết (✓)** để dùng cho đến hết ván.`
         );
-        await sendCircleImage(channel, game, 'Haizz...Lại phải sửa cái vòng nữa.');
+        await sendCircleImage(channel, game, 'Vòng tròn đã được cập nhật.');
     },
 };

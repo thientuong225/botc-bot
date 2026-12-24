@@ -25,7 +25,7 @@ module.exports = {
 
         if (!game) {
             return interaction.reply({
-                content: ' Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
+                content: 'Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
                 ephemeral: true,
             });
         }
@@ -35,14 +35,14 @@ module.exports = {
 
         if (!player) {
             return interaction.reply({
-                content: ' Người chơi này không có trong vòng tròn.',
+                content: 'Người chơi này không có trong vòng tròn.',
                 ephemeral: true,
             });
         }
 
         if (player.alive) {
             return interaction.reply({
-                content: ` **${player.name}** đang còn sống, không cần hồi sinh.`,
+                content: `**${player.name}** đang còn sống, không cần hồi sinh.`,
                 ephemeral: true,
             });
         }
@@ -51,7 +51,7 @@ module.exports = {
         player.alive = true;
         player.ghostVoteUsed = false;
 
-        await interaction.reply(`Bố m quay trở lại rồi đây! **${player.name}** đã được hồi sinh! Trở lại trạng thái còn sống.`);
-        await sendCircleImage(channel, game, ' Vòng tròn đã được cập nhật.');
+        await interaction.reply(`**${player.name}** đã được hồi sinh và trở lại trạng thái còn sống.`);
+        await sendCircleImage(channel, game, 'Vòng tròn đã được cập nhật.');
     },
 };

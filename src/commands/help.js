@@ -1,4 +1,3 @@
-
 /**
  * /help
  * ---------------------------------------------
@@ -39,13 +38,13 @@ module.exports = {
                     value:
                         '`/add` → Thêm người chơi\n' +
                         '`/remove` → Xóa người chơi\n' +
-                        '`/swap` → Đổi vị trí' +
-                        '`/randomswap`  → Xáo trộn vị trí',
+                        '`/swap` → Đổi vị trí\n' +
+                        '`/randomswap` → Xáo trộn vị trí',
                     inline: false
                 },
 
                 {
-                    name: ' Trạng thái',
+                    name: 'Trạng thái',
                     value:
                         '`/dead` → Đánh dấu người chơi chết\n' +
                         '`/revive` → Hồi sinh người chơi\n' +

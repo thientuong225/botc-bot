@@ -24,7 +24,7 @@ module.exports = {
         // Không cho mở trận mới nếu kênh đang có ván đang chạy
         if (state.getGame(channel.id)) {
             return interaction.reply({
-                content: ' Kênh này đang có một ván đấu diễn ra. Hãy dùng `/end` trước khi mở trận mới.',
+                content: 'Kênh này đang có một ván đấu diễn ra. Hãy dùng `/end` trước khi mở trận mới.',
                 ephemeral: true,
             });
         }
@@ -34,8 +34,8 @@ module.exports = {
         game.isRegistering = true;
 
         await interaction.reply(
-            ` **Mở trận mới! Vô lẹ đi mấy con hàng** Mời mọi người chấm **'.'** để đăng ký tham gia.\n` +
-            ` Thời gian đăng ký: **60 giây**.`
+            `**Mở trận mới!** Mời mọi người chấm **'.'** để đăng ký tham gia.\n` +
+            `Thời gian đăng ký: **60 giây**.`
         );
 
         // Bộ lọc: chỉ nhận tin nhắn có nội dung đúng là dấu chấm "."
@@ -65,12 +65,12 @@ module.exports = {
             if (reason === 'force_end') return;
 
             if (game.players.length === 0) {
-                await channel.send(' Hết thời gian đăng ký rồi chịu luôn.Không có ai tham gia. Dùng `/end` để hủy hoặc `/add` để thêm thủ công.');
+                await channel.send('Hết thời gian đăng ký, chưa có ai tham gia. Dùng `/end` để hủy hoặc `/add` để thêm thủ công.');
                 return;
             }
 
-            await channel.send(` Đã khóa đăng ký! Tổng cộng **${game.players.length}** con hàng vô chơi.`);
-            await sendCircleImage(channel, game, ' Vòng tròn Town Square đã được thiết lập!');
+            await channel.send(`Đã khóa đăng ký! Tổng cộng **${game.players.length}** người chơi.`);
+            await sendCircleImage(channel, game, 'Vòng tròn Town Square đã được thiết lập!');
         });
     },
 };

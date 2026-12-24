@@ -1,7 +1,7 @@
 /**
  * /nom @user
  * ---------------------------------------------
- * Host đề cử (tố tụng) 1 người chơi. Bot mở phiên vote 10 giây,
+ * Host đề cử (tố tụng) 1 người chơi. Bot mở phiên vote 15 giây,
  * trong đó mọi người nhắn chữ "like" (không phân biệt hoa/thường) để vote.
  *
  * Quy tắc tính vote:
@@ -19,7 +19,7 @@
 const { SlashCommandBuilder } = require('discord.js');
 const state = require('../state');
 
-const NOMINATION_DURATION_MS = 15 * 1000; // 10 giây
+const NOMINATION_DURATION_MS = 15 * 1000; // 15 giây
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -35,7 +35,7 @@ module.exports = {
 
         if (!game) {
             return interaction.reply({
-                content: ' Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
+                content: 'Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
                 ephemeral: true,
             });
         }
@@ -43,7 +43,7 @@ module.exports = {
         // Không cho mở đề cử mới khi đang có 1 đề cử/đăng ký khác chạy dở
         if (game.collector && !game.collector.ended) {
             return interaction.reply({
-                content: ' Đang có một phiên vote/đăng ký khác diễn ra, vui lòng đợi kết thúc.',
+                content: 'Đang có một phiên vote/đăng ký khác diễn ra, vui lòng đợi kết thúc.',
                 ephemeral: true,
             });
         }
@@ -53,8 +53,8 @@ module.exports = {
         const nomineeName = nomineePlayer?.name || nominee.username;
 
         await interaction.reply(
-            ` **${interaction.user.username}** đang tố **${nomineeName}**!\n` +
-            ` Mọi người hãy nhắn **"like"** trong **15 giây** để vote xử tử!`
+            `**${interaction.user.username}** đang tố **${nomineeName}**!\n` +
+            `Mọi người hãy nhắn **"like"** trong **15 giây** để vote xử tử!`
         );
 
         // Set lưu lại những userId đã vote hợp lệ trong lần nom này (chống vote trùng)
@@ -91,7 +91,7 @@ module.exports = {
                 // Người chết: chỉ được vote nếu còn phiếu ma
                 if (!voterPlayer.ghostVoteUsed) {
                     votedUserIds.add(voterId);
-                    voterNames.push(`${voterPlayer.name} ( phiếu chết)`);
+                    voterNames.push(`${voterPlayer.name} (phiếu chết)`);
                     voterPlayer.ghostVoteUsed = true; // Đốt phiếu ma ngay sau khi dùng
                     msg.react('👻').catch(() => {});
                 } else {
@@ -109,9 +109,9 @@ module.exports = {
             const detail = voterNames.length > 0 ? voterNames.join(', ') : 'Không có ai vote.';
 
             await channel.send(
-                ` **Hết giờ vote cho ${nomineeName}!**\n` +
-                ` Tổng số phiếu hợp lệ: **${totalVotes}**\n` +
-                ` Người vote: ${detail}`
+                `**Hết giờ vote cho ${nomineeName}!**\n` +
+                `Tổng số phiếu hợp lệ: **${totalVotes}**\n` +
+                `Người vote: ${detail}`
             );
         });
     },

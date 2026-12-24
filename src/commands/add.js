@@ -23,7 +23,7 @@ module.exports = {
 
         if (!game) {
             return interaction.reply({
-                content: ' Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
+                content: 'Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
                 ephemeral: true,
             });
         }
@@ -36,12 +36,12 @@ module.exports = {
 
         if (!added) {
             return interaction.reply({
-                content: ` **${displayName}** đã có trong vòng tròn rồi.`,
+                content: `**${displayName}** đã có trong vòng tròn rồi.`,
                 ephemeral: true,
             });
         }
 
-        await interaction.reply(` Đã thêm **${displayName}** vào vòng (STT #${game.players.length}).`);
-        await sendCircleImage(channel, game, 'Bớt thêm giùm cái.');
+        await interaction.reply(`Đã thêm **${displayName}** vào vòng (STT #${game.players.length}).`);
+        await sendCircleImage(channel, game, 'Vòng tròn đã được cập nhật.');
     },
 };

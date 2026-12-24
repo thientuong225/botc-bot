@@ -25,7 +25,7 @@ module.exports = {
 
         if (!game) {
             return interaction.reply({
-                content: ' Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
+                content: 'Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
                 ephemeral: true,
             });
         }
@@ -35,12 +35,12 @@ module.exports = {
 
         if (!removed) {
             return interaction.reply({
-                content: ' Người chơi này không có trong vòng tròn.',
+                content: 'Người chơi này không có trong vòng tròn.',
                 ephemeral: true,
             });
         }
 
-        await interaction.reply(` Đã xóa **${removed.name}** khỏi vòng tròn. STT của những người còn lại đã được cập nhật.`);
-        await sendCircleImage(channel, game, ' Vòng tròn đã được cập nhật.');
+        await interaction.reply(`Đã xóa **${removed.name}** khỏi vòng tròn. STT của những người còn lại đã được cập nhật.`);
+        await sendCircleImage(channel, game, 'Vòng tròn đã được cập nhật.');
     },
 };

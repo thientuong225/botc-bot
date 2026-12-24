@@ -19,12 +19,12 @@ module.exports = {
 
         if (!game) {
             return interaction.reply({
-                content: ' Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
+                content: 'Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
                 ephemeral: true,
             });
         }
 
-        await interaction.reply(' Quên vòng nữa rồi hả, đợi bố gửi lại...');
-        await sendCircleImage(channel, game, ' Trạng thái vòng tròn hiện tại:');
+        await interaction.reply('Đang vẽ lại vòng tròn...');
+        await sendCircleImage(channel, game, 'Trạng thái vòng tròn hiện tại:');
     },
 };

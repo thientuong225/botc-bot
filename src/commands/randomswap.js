@@ -20,21 +20,21 @@ module.exports = {
 
         if (!game) {
             return interaction.reply({
-                content: ' Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
+                content: 'Chưa có ván đấu nào đang diễn ra. Dùng `/start` trước.',
                 ephemeral: true,
             });
         }
 
         if (game.players.length < 2) {
             return interaction.reply({
-                content: ' Cần ít nhất 2 người chơi để xáo trộn vị trí.',
+                content: 'Cần ít nhất 2 người chơi để xáo trộn vị trí.',
                 ephemeral: true,
             });
         }
 
         state.shufflePlayers(game);
 
-        await interaction.reply(' Đã xáo trộn ngẫu nhiên toàn bộ vị trí trong vòng tròn!');
-        await sendCircleImage(channel, game, ' Vòng tròn đã được cập nhật.');
+        await interaction.reply('Đã xáo trộn ngẫu nhiên toàn bộ vị trí trong vòng tròn!');
+        await sendCircleImage(channel, game, 'Vòng tròn đã được cập nhật.');
     },
 };
