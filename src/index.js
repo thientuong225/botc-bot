@@ -5,16 +5,21 @@
  *   1. Đọc biến môi trường (.env)
  *   2. Nạp toàn bộ slash command trong thư mục /commands vào Collection
  *   3. Đăng nhập bot và lắng nghe sự kiện interactionCreate để thực thi lệnh
+ *   4. Mở HTTP server nhỏ cho hosting và bật lời cảm ơn Server Tag (nếu có cấu hình)
  */
 
 require('dotenv').config();
 
-const http = require('node:http');
-const https = require('node:https');
-const dns = require('node:dns');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Client, GatewayIntentBits, Collection, Events } = require('discord.js');
+const { startHealthServer } = require('./healthServer');
+const { registerServerTagThanks } = require('./serverTag');
+
+if (!process.env.DISCORD_TOKEN) {
+    console.error('❌ Thiếu DISCORD_TOKEN. Hãy copy .env.example thành .env rồi điền token của bot.');
+    process.exit(1);
+}
 
 const client = new Client({
     intents: [
@@ -73,239 +78,12 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
 });
 
-// =========================
-// HTTP SERVER CHO RENDER
-// =========================
+client.on(Events.Warn, (message) => console.warn('⚠️ Discord cảnh báo:', message));
+client.on(Events.Error, (error) => console.error('❌ Lỗi Discord client:', error));
 
-const PORT = process.env.PORT || 10000;
+registerServerTagThanks(client);
+startHealthServer();
 
-const server = http.createServer((req, res) => {
-    if (req.url === '/health') {
-        res.writeHead(200, {
-            'Content-Type': 'text/plain; charset=utf-8'
-        });
-        res.end('BOTC Bot is online!');
-        return;
-    }
-
-    res.writeHead(200, {
-        'Content-Type': 'text/plain; charset=utf-8'
-    });
-    res.end('BOTC Discord Bot is running!');
-});
-
-server.listen(PORT, '0.0.0.0', () => {
-    console.log(`🌐 HTTP server đang chạy tại port ${PORT}`);
-});
-
-// =========================
-// DISCORD DEBUG
-// =========================
-
-console.log(
-    '🔍 DISCORD_TOKEN:',
-    process.env.DISCORD_TOKEN ? 'ĐÃ CÓ' : '❌ KHÔNG CÓ'
-);
-
-// Discord Gateway debug
-client.on(Events.Debug, (message) => {
-    console.log(`🔵 DISCORD DEBUG: ${message}`);
-});
-
-client.on(Events.Warn, (message) => {
-    console.warn(`⚠️ DISCORD WARN: ${message}`);
-});
-
-client.on(Events.Error, (error) => {
-    console.error('❌ DISCORD CLIENT ERROR:', error);
-});
-
-client.on(Events.ShardError, (error) => {
-    console.error('❌ DISCORD SHARD ERROR:', error);
-});
-
-client.on(Events.ShardDisconnect, (event, shardId) => {
-    console.error(
-        `🔌 DISCORD SHARD DISCONNECT: shard=${shardId}`,
-        event
-    );
-});
-
-client.on(Events.ShardReconnecting, (shardId) => {
-    console.log(
-        `🔄 DISCORD SHARD RECONNECTING: shard=${shardId}`
-    );
-});
-
-// Kiểm tra nếu sau 60 giây vẫn chưa kết nối được Discord
-setTimeout(() => {
-    if (!client.isReady()) {
-        console.error(
-            '🚨 DISCORD CHƯA READY SAU 60 GIÂY!'
-        );
-    }
-}, 60000);
-// =========================
-// TEST KẾT NỐI DISCORD
-// =========================
-
-dns.lookup('gateway.discord.gg', (error, address, family) => {
-    if (error) {
-        console.error('❌ DNS GATEWAY ERROR:', error);
-    } else {
-        console.log(
-            `🌐 Discord Gateway DNS OK: ${address} (IPv${family})`
-        );
-    }
-});
-
-https.get('https://discord.com/api/v10/gateway', (res) => {
-    console.log(
-        `🌐 Discord API HTTPS status: ${res.statusCode}`
-    );
-
-    res.on('data', () => {});
-}).on('error', (error) => {
-    console.error(
-        '❌ Discord API HTTPS ERROR:',
-        error
-    );
-});
-// =========================
-// KIỂM TRA DISCORD GATEWAY
-// =========================
-
-https.get('https://discord.com/api/v10/gateway/bot', {
-    headers: {
-        Authorization: `Bot ${process.env.DISCORD_TOKEN}`
-    }
-}, (res) => {
-
-    console.log(
-        `🤖 Discord Gateway Bot API status: ${res.statusCode}`
-    );
-
-    let data = '';
-
-    res.on('data', (chunk) => {
-        data += chunk;
-    });
-
-    res.on('end', () => {
-        console.log(
-            '🤖 Discord Gateway Bot response:',
-            data
-        );
-    });
-
-}).on('error', (error) => {
-
-    console.error(
-        '❌ Discord Gateway Bot API ERROR:',
-        error
-    );
-
-});
-console.log('🚀 Đang gọi client.login()...');
-
-// =========================
-// DISCORD LOGIN
-// =========================
-
-client.login(process.env.DISCORD_TOKEN)
-    .then(() => {
-        console.log('🔑 Discord login request sent');
-    })
-    .catch((error) => {
-        console.error('❌ DISCORD LOGIN ERROR:', error);
-    });
-// ============================================================
-// TỰ ĐỘNG CẢM ƠN NGƯỜI ĐEO SERVER TAG
-// ============================================================
-
-client.on(Events.UserUpdate, async (oldUser, newUser) => {
-    try {
-
-
-        const primaryGuild = newUser.primaryGuild;
-
-        // Không có thông tin Server Tag
-        if (!primaryGuild) {
-            return;
-        }
-
-        const serverId = process.env.SERVER_TAG_GUILD_ID;
-
-        // Kiểm tra user đang đeo tag của server mình
-        const isWearingOurTag =
-            primaryGuild.identityEnabled === true &&
-            primaryGuild.identityGuildId === serverId;
-
-        if (!isWearingOurTag) {
-            return;
-        }
-
-        // Cache chống spam
-        if (!client.serverTagUsers) {
-            client.serverTagUsers = new Set();
-        }
-
-        // Đã cảm ơn rồi
-        if (client.serverTagUsers.has(newUser.id)) {
-            return;
-        }
-
-        // Đánh dấu đã cảm ơn
-        client.serverTagUsers.add(newUser.id);
-
-        // Lấy channel
-        const channel = await client.channels.fetch(
-            process.env.THANK_CHANNEL_ID
-        );
-
-        if (!channel || !channel.isTextBased()) {
-            console.error(
-                ' THANK_CHANNEL_ID không phải channel text.'
-            );
-            return;
-        }
-
-const { EmbedBuilder } = require('discord.js');
-
-const embed = new EmbedBuilder()
-    .setColor('#5865F2')
-    .setDescription(
-        `${newUser} cảm ơn bạn đã đeo tag của server!\n\n` +
-
-        `[🚨](https://discord.com/assets/8d433206d7a0fe81.svg) ` +
-        `**MỌI NGƯỜI DỪNG HẾT VIỆC ĐANG LÀM LẠI.**\n\n` +
-
-        `Cảm ơn cậu đã đeo Server Tag của **Trivial's Murder**. ` +
-        `Xin phép gửi tặng cậu một cái ôm nhaa ` +
-        `<:MT04:1542495411183423569>\n\n` +
-
-        `Server xin cúi đầu cảm tạ.\n\n` +
-
-        `[👑](https://discord.com/assets/b09a9a54f8e34d23.svg) ` +
-        `Thay mặt toàn thể server, ban quản trị, hội đồng nhân dân, ` +
-        `Liên Hợp Quốc và những người đang online lúc này:\n\n` +
-
-        `**XIN CHÂN THÀNH CẢM ƠN.**`
-    );
-
-await channel.send({
-    embeds: [embed],
-    allowedMentions: {
-        users: [newUser.id]
-    }
-});
-
-
-
-    } catch (error) {
-        console.error(
-            ' Lỗi Server Tag:',
-            error
-        );
-    }
+client.login(process.env.DISCORD_TOKEN).catch((error) => {
+    console.error('❌ Không đăng nhập được Discord:', error);
 });
